@@ -1,0 +1,66 @@
+{
+  "classes": [
+    "Apple Red 1",
+    "Banana",
+    "Orange",
+    "Peach"
+  ],
+  "img_size": 64,
+  "features": {
+    "logreg": "hog+color",
+    "knn": "hog+color",
+    "kmeans": "color_hist"
+  },
+  "logreg_params": {
+    "C": 1.0,
+    "pca": 0.95
+  },
+  "knn_params": {
+    "n_neighbors": 5,
+    "weights": "uniform",
+    "pca": null
+  },
+  "kmeans_params": {
+    "n_clusters": 6,
+    "mapping": {
+      "0": "Banana",
+      "1": "Peach",
+      "2": "Peach",
+      "3": "Orange",
+      "4": "Apple Red 1",
+      "5": "Banana"
+    },
+    "silhouette_test": 0.4628
+  },
+  "test_metrics": [
+    {
+      "model": "Logistic Regression",
+      "test accuracy": 0.9119,
+      "macro precision": 0.9243,
+      "macro recall": 0.9275,
+      "macro F1": 0.9163,
+      "errors": 23
+    },
+    {
+      "model": "KNN",
+      "test accuracy": 0.9195,
+      "macro precision": 0.9211,
+      "macro recall": 0.9357,
+      "macro F1": 0.9208,
+      "errors": 21
+    },
+    {
+      "model": "K-Means (mapped)",
+      "test accuracy": 1.0,
+      "macro precision": 1.0,
+      "macro recall": 1.0,
+      "macro F1": 1.0,
+      "errors": 0
+    }
+  ],
+  "split_sizes": {
+    "train": 1388,
+    "val": 304,
+    "test": 261
+  }
+}

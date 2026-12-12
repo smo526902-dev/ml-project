@@ -1,0 +1,180 @@
+{
+  "target": "G3",
+  "scenario": "A_with_G1_G2",
+  "numeric": {
+    "age": {
+      "min": 15,
+      "max": 22,
+      "median": 17.0
+    },
+    "Medu": {
+      "min": 0,
+      "max": 4,
+      "median": 3.0
+    },
+    "Fedu": {
+      "min": 0,
+      "max": 4,
+      "median": 2.0
+    },
+    "traveltime": {
+      "min": 1,
+      "max": 4,
+      "median": 1.0
+    },
+    "studytime": {
+      "min": 1,
+      "max": 4,
+      "median": 2.0
+    },
+    "failures": {
+      "min": 0,
+      "max": 3,
+      "median": 0.0
+    },
+    "famrel": {
+      "min": 1,
+      "max": 5,
+      "median": 4.0
+    },
+    "freetime": {
+      "min": 1,
+      "max": 5,
+      "median": 3.0
+    },
+    "goout": {
+      "min": 1,
+      "max": 5,
+      "median": 3.0
+    },
+    "Dalc": {
+      "min": 1,
+      "max": 5,
+      "median": 1.0
+    },
+    "Walc": {
+      "min": 1,
+      "max": 5,
+      "median": 2.0
+    },
+    "health": {
+      "min": 1,
+      "max": 5,
+      "median": 4.0
+    },
+    "absences": {
+      "min": 0,
+      "max": 75,
+      "median": 2.0
+    },
+    "G1": {
+      "min": 0,
+      "max": 19,
+      "median": 11.0
+    },
+    "G2": {
+      "min": 0,
+      "max": 19,
+      "median": 11.0
+    }
+  },
+  "categorical": {
+    "school": [
+      "GP",
+      "MS"
+    ],
+    "sex": [
+      "F",
+      "M"
+    ],
+    "address": [
+      "R",
+      "U"
+    ],
+    "famsize": [
+      "GT3",
+      "LE3"
+    ],
+    "Pstatus": [
+      "A",
+      "T"
+    ],
+    "Mjob": [
+      "at_home",
+      "health",
+      "other",
+      "services",
+      "teacher"
+    ],
+    "Fjob": [
+      "at_home",
+      "health",
+      "other",
+      "services",
+      "teacher"
+    ],
+    "reason": [
+      "course",
+      "home",
+      "other",
+      "reputation"
+    ],
+    "guardian": [
+      "father",
+      "mother",
+      "other"
+    ],
+    "schoolsup": [
+      "no",
+      "yes"
+    ],
+    "famsup": [
+      "no",
+      "yes"
+    ],
+    "paid": [
+      "no",
+      "yes"
+    ],
+    "activities": [
+      "no",
+      "yes"
+    ],
+    "nursery": [
+      "no",
+      "yes"
+    ],
+    "higher": [
+      "no",
+      "yes"
+    ],
+    "internet": [
+      "no",
+      "yes"
+    ],
+    "romantic": [
+      "no",
+      "yes"
+    ],
+    "subject": [
+      "math",
+      "portuguese"
+    ]
+  },
+  "knn_params": {
+    "n_neighbors": 7,
+    "weights": "distance"
+  },
+  "test_metrics": {
+    "LinearRegression": {
+      "MAE": 1.0009,
+      "RMSE": 1.5131,
+      "R2": 0.8672
+    },
+    "KNN": {
+      "MAE": 1.5273,
+      "RMSE": 2.2698,
+      "R2": 0.7012
+    }
+  }
+}

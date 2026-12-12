@@ -1,0 +1,64 @@
+{
+  "labels": {
+    "0": "ham",
+    "1": "spam"
+  },
+  "clean_options": {
+    "keep_special_tokens": true,
+    "stem": true
+  },
+  "clean_choice": "placeholders + stemming",
+  "params": {
+    "logreg": {
+      "C": 100.0,
+      "class_weight": null,
+      "ngram": [
+        1,
+        1
+      ],
+      "min_df": 2
+    },
+    "svm": {
+      "C": 10.0,
+      "class_weight": null,
+      "ngram": [
+        1,
+        2
+      ],
+      "min_df": 1
+    }
+  },
+  "vocabulary_size": {
+    "logreg": 2552,
+    "svm": 28852
+  },
+  "test_metrics": [
+    {
+      "model": "Logistic Regression",
+      "vocabulary size": 2552,
+      "test accuracy": 0.9871,
+      "spam precision": 1.0,
+      "spam recall": 0.898,
+      "spam F1": 0.9462,
+      "macro F1": 0.9695,
+      "false positives (ham\u2192spam)": 0,
+      "false negatives (spam\u2192ham)": 10
+    },
+    {
+      "model": "Linear SVM",
+      "vocabulary size": 28852,
+      "test accuracy": 0.991,
+      "spam precision": 0.9691,
+      "spam recall": 0.9592,
+      "spam F1": 0.9641,
+      "macro F1": 0.9795,
+      "false positives (ham\u2192spam)": 3,
+      "false negatives (spam\u2192ham)": 4
+    }
+  ],
+  "split_sizes": {
+    "train": 3619,
+    "val": 776,
+    "test": 776
+  }
+}
