@@ -1,6 +1,5 @@
 {
   "target": "G3",
-  "scenario": "A_with_G1_G2",
   "numeric": {
     "age": {
       "min": 15,
