@@ -161,8 +161,7 @@
     ]
   },
   "knn_params": {
-    "n_neighbors": 7,
-    "weights": "distance"
+    "n_neighbors": 7
   },
   "test_metrics": {
     "LinearRegression": {
@@ -171,9 +170,9 @@
       "R2": 0.8672
     },
     "KNN": {
-      "MAE": 1.5273,
-      "RMSE": 2.2698,
-      "R2": 0.7012
+      "MAE": 1.5324,
+      "RMSE": 2.2829,
+      "R2": 0.6977
     }
   }
 }

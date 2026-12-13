@@ -3,13 +3,11 @@ import sys
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
-FRUITS_DIR = ROOT / "part_b_images" / "fruits_data"
 sys.path.insert(0, str(ROOT / "part_b_images"))
 sys.path.insert(0, str(ROOT / "part_c_text"))
 import features as F
@@ -27,9 +25,6 @@ JOBS = {"teacher": "Teacher", "health": "Health care", "services": "Civil servic
         "at_home": "At home", "other": "Other"}
 REASONS = {"home": "Close to home", "reputation": "School reputation", "course": "Course preference",
            "other": "Other"}
-SAMPLE_SPAM = ("Congratulations! Your mobile number has won a £500 shopping voucher. "
-               "Text CLAIM to 80086 now to collect it. T&Cs apply.")
-SAMPLE_HAM = "Hey, are we still meeting for lunch tomorrow? I can pick you up at 1."
 
 
 @st.cache_resource
@@ -138,28 +133,16 @@ def part_a(models):
             st.metric(name, f"{grade:.1f} / 20")
 
 
+def verdict(label, value):
+    with st.container(border=True):
+        st.caption(label)
+        st.markdown(f"#### {value}")
+
+
 def part_b(models):
     m = models["b"]
-    meta = m["meta"]
     st.subheader("Classify a fruit image")
-
-    source = st.radio("Image source", ["Pick a dataset image", "Upload my own"], horizontal=True)
-    image_file, caption = None, ""
-    if source == "Upload my own":
-        image_file = st.file_uploader("JPG or PNG", type=["jpg", "jpeg", "png"])
-        if image_file is not None:
-            caption = image_file.name
-    else:
-        s1, s2 = st.columns(2)
-        cls = s1.selectbox("Fruit folder", meta["classes"])
-        files = sorted((FRUITS_DIR / cls).glob("*.jpg"),
-                       key=lambda p: (p.name.startswith("r_"), int(p.name.split("_")[-2])))
-        names = [p.name for p in files]
-        default = "170_100.jpg" if cls == "Banana" and "170_100.jpg" in names else names[0]
-        name = s2.selectbox("Image", names, index=names.index(default))
-        image_file = FRUITS_DIR / cls / name
-        caption = f"{cls} / {name}"
-
+    image_file = st.file_uploader("Fruit image (JPG or PNG)", type=["jpg", "jpeg", "png"])
     if image_file is None:
         return
 
@@ -169,86 +152,32 @@ def part_b(models):
         st.error("This file could not be read as an image. Try a JPG or PNG file.")
         return
 
-    x_main = F.extract(img, meta["features"]["logreg"]).reshape(1, -1)
-    x_km = F.extract(img, meta["features"]["kmeans"]).reshape(1, -1)
-
-    left, right = st.columns([1, 4], gap="large")
-    with left:
-        st.image(img, caption=caption, width="stretch")
-    with right:
-        c1, c2, c3 = st.columns(3, gap="medium")
-        lr_proba = m["lr"].predict_proba(x_main)[0]
-        with c1, st.container(border=True):
-            verdict("Logistic Regression", m["lr"].classes_[int(np.argmax(lr_proba))])
-            st.dataframe(pd.DataFrame({"class": m["lr"].classes_, "probability": lr_proba}),
-                         hide_index=True, width="stretch",
-                         column_config={"probability": st.column_config.ProgressColumn(
-                             "probability", min_value=0.0, max_value=1.0, format="%.2f")})
-        knn_votes = m["knn"].predict_proba(x_main)[0]
-        k = meta["knn_params"]["n_neighbors"]
-        with c2, st.container(border=True):
-            verdict(f"KNN (k = {k})", m["knn"].classes_[int(np.argmax(knn_votes))])
-            st.dataframe(pd.DataFrame({"class": m["knn"].classes_, "neighbours": np.round(knn_votes * k).astype(int)}),
-                         hide_index=True, width="stretch",
-                         column_config={"neighbours": st.column_config.ProgressColumn(
-                             "nearest neighbours", min_value=0, max_value=k, format="%d")})
-        cluster = int(m["km"].predict(x_km)[0])
-        with c3, st.container(border=True):
-            verdict("K-Means (unsupervised)", meta["kmeans_params"]["mapping"][str(cluster)])
-            st.dataframe(pd.DataFrame({"cluster": list(meta["kmeans_params"]["mapping"]),
-                                       "named": list(meta["kmeans_params"]["mapping"].values())}),
-                         hide_index=True, width="stretch")
-
-
-def verdict(label, value):
-    st.caption(label)
-    st.markdown(f"#### {value}")
-
-
-def set_message(text):
-    st.session_state["sms_text"] = text
+    x = F.extract(img).reshape(1, -1)
+    x_km = F.color_histogram(img).reshape(1, -1)
+    cluster = str(int(m["km"].predict(x_km)[0]))
+    results = {
+        "Logistic Regression": m["lr"].predict(x)[0],
+        "KNN": m["knn"].predict(x)[0],
+        "K-Means": m["meta"]["kmeans_params"]["mapping"][cluster],
+    }
+    st.image(img, caption=image_file.name, width=200)
+    for col, (name, label) in zip(st.columns(3), results.items()):
+        with col:
+            verdict(name, label)
 
 
 def part_c(models):
     m = models["c"]
-    meta = m["meta"]
     st.subheader("Is this SMS spam?")
-
-    b1, b2, _ = st.columns([1, 1, 4])
-    b1.button("Try a spam example", on_click=set_message, args=(SAMPLE_SPAM,), width="stretch")
-    b2.button("Try a normal example", on_click=set_message, args=(SAMPLE_HAM,), width="stretch")
-    text = st.text_area("Message", key="sms_text", height=110, placeholder="Type or paste an SMS message")
-
+    text = st.text_area("Message", height=110, placeholder="Type or paste an SMS message")
     if not text.strip():
         return
 
-    cleaned = clean_text(text, **meta["clean_options"])
-    labels = meta["labels"]
-    lr, svm = m["lr"], m["svm"]
-    p_spam = float(lr.predict_proba([cleaned])[0, 1])
-    score = float(svm.decision_function([cleaned])[0])
-
-    c1, c2 = st.columns(2, gap="large")
-    with c1, st.container(border=True):
-        verdict("Logistic Regression", labels[str(int(lr.predict([cleaned])[0]))].capitalize())
-        st.progress(p_spam, text=f"Probability of spam: {p_spam:.2f}")
-    with c2, st.container(border=True):
-        verdict("Linear SVM", labels[str(int(svm.predict([cleaned])[0]))].capitalize())
-        st.caption(f"Decision score: {score:+.2f}")
-
-    st.markdown("**What the models see after cleaning**")
-    st.code(cleaned or "(nothing left: every word was a stopword, number or symbol)", language=None)
-
-    vec = lr.named_steps["tfidf"]
-    weights = vec.transform([cleaned]).toarray()[0] * lr.named_steps["model"].coef_[0]
-    used = np.nonzero(weights)[0]
-    if len(used):
-        words = vec.get_feature_names_out()[used]
-        contrib = pd.DataFrame({"word": words, "push": weights[used]}).sort_values("push", ascending=False)
-        contrib["direction"] = np.where(contrib["push"] > 0, "towards spam", "towards ham")
-        st.markdown("**Words that pushed the Logistic Regression decision**")
-        st.dataframe(contrib.head(8), hide_index=True, width="stretch",
-                     column_config={"push": st.column_config.NumberColumn("weight × TF-IDF", format="%+.2f")})
+    cleaned = clean_text(text)
+    labels = m["meta"]["labels"]
+    for col, key, name in zip(st.columns(2), ("lr", "svm"), ("Logistic Regression", "Linear SVM")):
+        with col:
+            verdict(name, labels[str(int(m[key].predict([cleaned])[0]))].capitalize())
 
 
 def main():
@@ -257,7 +186,7 @@ def main():
         "part_a_linreg.joblib", "part_a_knn.joblib", "part_b_logreg.joblib", "part_b_knn.joblib",
         "part_b_kmeans.joblib", "part_c_logreg.joblib", "part_c_svm.joblib")) if not p.exists()]
     if missing:
-        st.error("Missing model files: " + ", ".join(missing) + ". Run the notebooks or the part_*_model.py scripts first.")
+        st.error("Missing model files: " + ", ".join(missing) + ". Run the notebooks first.")
         st.stop()
     models = load_models()
     tab_a, tab_b, tab_c = st.tabs(["Part A · Student grade", "Part B · Fruit image", "Part C · SMS spam"])

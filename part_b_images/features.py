@@ -24,11 +24,6 @@ def load_image(source, size=IMG_SIZE):
     return np.asarray(img, dtype=np.float32) / 255.0
 
 
-def raw_pixels(img):
-    """Flatten the normalised image: 64 * 64 * 3 = 12,288 numbers."""
-    return img.ravel()
-
-
 def hog_features(img):
     """Histogram of Oriented Gradients on the grayscale image: describes shape and edges."""
     return hog(rgb2gray(img), **HOG_PARAMS).astype(np.float32)
@@ -54,14 +49,6 @@ def color_histogram(img):
     return np.concatenate(parts).astype(np.float32)
 
 
-FEATURE_SETS = {
-    "raw_pixels": raw_pixels,
-    "hog": hog_features,
-    "color_hist": color_histogram,
-    "hog+color": lambda img: np.concatenate([hog_features(img), color_histogram(img)]),
-}
-
-
-def extract(img, kind="hog+color"):
-    """Turn one preprocessed image into a 1-D feature vector."""
-    return FEATURE_SETS[kind](img)
+def extract(img):
+    """Feature vector used by Logistic Regression and KNN: HOG (shape) followed by the colour histogram."""
+    return np.concatenate([hog_features(img), color_histogram(img)])

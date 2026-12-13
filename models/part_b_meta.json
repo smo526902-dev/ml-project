@@ -6,19 +6,11 @@
     "Peach"
   ],
   "img_size": 64,
-  "features": {
-    "logreg": "hog+color",
-    "knn": "hog+color",
-    "kmeans": "color_hist"
-  },
   "logreg_params": {
-    "C": 1.0,
-    "pca": 0.95
+    "C": 100.0
   },
   "knn_params": {
-    "n_neighbors": 5,
-    "weights": "uniform",
-    "pca": null
+    "n_neighbors": 5
   },
   "kmeans_params": {
     "n_clusters": 6,
@@ -35,11 +27,11 @@
   "test_metrics": [
     {
       "model": "Logistic Regression",
-      "test accuracy": 0.9119,
-      "macro precision": 0.9243,
-      "macro recall": 0.9275,
-      "macro F1": 0.9163,
-      "errors": 23
+      "test accuracy": 0.9004,
+      "macro precision": 0.9177,
+      "macro recall": 0.9172,
+      "macro F1": 0.9056,
+      "errors": 26
     },
     {
       "model": "KNN",

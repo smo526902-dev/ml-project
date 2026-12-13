@@ -22,26 +22,21 @@ _NON_LETTER = re.compile(r"[^a-z\s]")                # punctuation, symbols, emo
 _SPACES = re.compile(r"\s+")
 
 
-def clean_text(text, keep_special_tokens=True, stem=True):
+def clean_text(text):
     """Clean one SMS message and return a string of space-separated tokens.
 
     Steps: decode HTML entities and remove HTML tags -> lowercase ->
-    (optionally) replace URLs, money amounts and phone numbers with placeholder words ->
+    replace URLs, money amounts and phone numbers with placeholder words ->
     remove all remaining numbers and punctuation -> remove stopwords and 1-letter words ->
-    (optionally) stem each word with the Porter stemmer.
+    stem each word with the Porter stemmer.
     """
     text = html.unescape(text)             # '&lt;#&gt;' -> '<#>'
     text = _TAG.sub(" ", text)             # '<#>' -> ' '
     text = text.lower()
-    if keep_special_tokens:
-        text = _URL.sub(" urltoken ", text)
-        text = _CURRENCY.sub(" moneytoken ", text)
-        text = _PHONE.sub(" phonetoken ", text)
-    else:
-        text = _URL.sub(" ", text)
+    text = _URL.sub(" urltoken ", text)
+    text = _CURRENCY.sub(" moneytoken ", text)
+    text = _PHONE.sub(" phonetoken ", text)
     text = _NUMBER.sub(" ", text)          # remove remaining numbers
     text = _NON_LETTER.sub(" ", text)      # remove punctuation and symbols
     words = [w for w in _SPACES.split(text) if len(w) > 1 and w not in STOPWORDS]
-    if stem:
-        words = [_stemmer.stem(w) for w in words]
-    return " ".join(words)
+    return " ".join(_stemmer.stem(w) for w in words)
